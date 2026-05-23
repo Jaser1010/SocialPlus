@@ -33,6 +33,7 @@ namespace SocialPluse.Services
 			services.AddScoped<IOutboxMessageHandler, BackfillFeedHandler>();
 			services.AddScoped<IOutboxMessageHandler, InvalidateFeedCacheHandler>();
 			services.AddScoped<IOutboxMessageHandler, ReportNotificationHandler>();
+			
 
 			return services;
 		}

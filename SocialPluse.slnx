@@ -13,5 +13,7 @@
   <Project Path="docker-compose.dcproj">
     <Build />
   </Project>
+  <Project Path="SocialPluse.IntegrationTests/SocialPluse.IntegrationTests.csproj" Id="fa704581-827d-439b-b311-08ec20b4682a" />
+  <Project Path="SocialPluse.Services.Tests/SocialPluse.Services.Tests.csproj" />
   <Project Path="SocialPluse.Shared/SocialPluse.Shared.csproj" />
 </Solution>
