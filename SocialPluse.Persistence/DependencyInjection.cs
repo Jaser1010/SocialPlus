@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
+using SocialPluse.Persistence.BackgroundJobs;
 using SocialPluse.Persistence.DbContexts;
 using SocialPluse.Persistence.IdentityData.Entities;
 using SocialPluse.Persistence.Repositories;
@@ -36,10 +37,10 @@ namespace SocialPluse.Persistence
 
 			services.AddScoped<IBackgroundJobPublisher, OutboxJobPublisher>();
 
-
 			services.AddScoped<IIdentityWrapper, IdentityWrapper>();
-			
 
+
+			services.AddScoped<IOutboxDispatcher, OutboxDispatcher>();
 
 
 			// Database configuration

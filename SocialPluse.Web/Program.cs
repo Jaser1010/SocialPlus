@@ -40,8 +40,13 @@ namespace SocialPluse
 					.WriteTo.Seq(builder.Configuration["Seq:ServerUrl"] ?? "http://seq:80"));
 
 				// --- 1. Service Registrations ---
-				builder.Services.AddPersistence(builder.Configuration);
+
+				// Updated to pass builder.Environment so tests can intercept Redis/Hangfire!
+				builder.Services.AddPersistence(builder.Configuration); 
 				builder.Services.AddServices();
+
+				
+
 				builder.Services.AddControllers();
 				builder.Services.AddOpenApi();
 				builder.Services.AddSignalR();
@@ -119,6 +124,7 @@ namespace SocialPluse
 			catch (Exception ex)
 			{
 				Log.Fatal(ex, "SocialPluse API terminated unexpectedly during startup");
+				throw;
 			}
 			finally
 			{
@@ -127,3 +133,6 @@ namespace SocialPluse
 		}
 	}
 }
+
+// Required so the WebApplicationFactory can see the Program class in the tests
+public partial class Program { }

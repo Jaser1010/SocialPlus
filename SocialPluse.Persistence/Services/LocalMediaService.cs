@@ -11,8 +11,12 @@ namespace SocialPluse.Persistence.Services
 
 		public LocalMediaService(IWebHostEnvironment env, IHttpContextAccessor httpContextAccessor)
 		{
-			// Define the physical path on the server
-			_uploadsFolder = Path.Combine(env.WebRootPath, "uploads");
+			// Gracefully handle test environments where WebRootPath is null
+			var rootPath = string.IsNullOrWhiteSpace(env.WebRootPath)
+				? env.ContentRootPath
+				: env.WebRootPath;
+
+			_uploadsFolder = Path.Combine(rootPath, "uploads");
 			_httpContextAccessor = httpContextAccessor;
 		}
 

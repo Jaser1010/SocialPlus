@@ -64,5 +64,14 @@ namespace SocialPluse.Persistence.Repositories
 				.Take(limit)
 				.ToListAsync();
 		}
+
+
+		public async Task<IEnumerable<Guid>> GetFollowerIdsAsync(Guid followeeId, CancellationToken cancellationToken = default)
+		{
+			return await _context.Follows
+				.Where(f => f.FolloweeId == followeeId)
+				.Select(f => f.FollowerId)
+				.ToListAsync(cancellationToken);
+		}
 	}
 }

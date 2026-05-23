@@ -15,5 +15,7 @@ namespace SocialPluse.Services.Abstraction.IRepositories
 		Task<(int Followers, int Following)> GetFollowStatsAsync(Guid userId);
 
 		Task<List<Guid>> GetRecommendedUserIdsAsync(Guid userId, int limit);
+
+		Task<IEnumerable<Guid>> GetFollowerIdsAsync(Guid followeeId, CancellationToken cancellationToken = default);
 	}
 }

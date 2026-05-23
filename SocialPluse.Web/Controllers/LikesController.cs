@@ -20,7 +20,6 @@ namespace SocialPluse.Web.Controllers
 		
 
 		[HttpPost]
-		[HttpPost]
 		public async Task<IActionResult> LikePost(Guid postId)
 		{
 			var result = await _likeService.LikePostAsync(User.GetUserId(), postId);
