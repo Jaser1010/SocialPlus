@@ -163,7 +163,7 @@ SocialPlus.sln
 | **Framework** | ASP.NET Core 10 | High-performance web API framework |
 | **Language** | C# 14.0 | Latest C# with modern features |
 | **ORM** | Entity Framework Core | Database access and migrations |
-| **Database** | SQL Server | Enterprise-grade relational database |
+| **Database** | PostgreSQL 16 | Enterprise-grade relational database with full-text search (tsvector) |
 | **Authentication** | ASP.NET Core Identity + JWT | Secure user authentication |
 | **API Docs** | Scalar + OpenAPI | Interactive API documentation |
 | **Real-Time** | SignalR | Real-time notification delivery |
@@ -276,7 +276,7 @@ SocialPlus.sln
 ### Prerequisites
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (required)
-- [SQL Server](https://www.microsoft.com/sql-server) or SQL Server Express (required)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (recommended — runs PostgreSQL + Redis via Docker Compose)
 - [Visual Studio 2026](https://visualstudio.microsoft.com/) or [VS Code](https://code.visualstudio.com/) (recommended)
 - [Git](https://git-scm.com/) (required)
 
@@ -294,10 +294,10 @@ cd SocialPlus
 ```
 {
   "ConnectionStrings": {
-    "DefaultConnection": "Server=.;Database=SocialPulseDb;Trusted_Connection=True;TrustServerCertificate=True;"
+    "Postgres": "Server=localhost;Port=5432;Database=SocialPulseDb;User Id=postgres;Password=postgres;"
   },
-  "JwtSettings": {
-    "SecretKey": "<your-secret-key-min-32-characters>",
+  "Jwt": {
+    "Key": "<your-secret-key-min-32-characters>",
     "Issuer": "SocialPlus",
     "Audience": "SocialPlusUsers",
     "ExpiryMinutes": 60
@@ -357,11 +357,11 @@ When running in **Development** environment, you get:
 
 | Key | Description | Example |
 |---|---|---|
-| `ConnectionStrings:DefaultConnection` | SQL Server connection string | `Server=.;Database=SocialPulseDb;Trusted_Connection=True;` |
-| `JwtSettings:SecretKey` | JWT signing key (32+ chars) | `your-super-secret-key-here` |
-| `JwtSettings:Issuer` | Token issuer | `SocialPlus` |
-| `JwtSettings:Audience` | Token audience | `SocialPlusUsers` |
-| `JwtSettings:ExpiryMinutes` | Token expiration time | `60` |
+| `ConnectionStrings:Postgres` | PostgreSQL connection string | `Server=localhost;Port=5432;Database=SocialPulseDb;User Id=postgres;Password=postgres;` |
+| `Jwt:Key` | JWT signing key (32+ chars) | `your-super-secret-key-here` |
+| `Jwt:Issuer` | Token issuer | `SocialPlus` |
+| `Jwt:Audience` | Token audience | `SocialPlusUsers` |
+| `Jwt:ExpiryMinutes` | Token expiration time | `60` |
 
 ### Future Configuration Keys *(upcoming phases)*
 
@@ -519,7 +519,7 @@ public interface IUnitOfWork : IDisposable
 | 📖 **Documentation** | OpenAPI 3.0 specification | ✅ Complete |
 | 🗄️ **Database** | Entity Framework Core setup | ✅ Complete |
 | 🗄️ **Database** | Automatic migrations in dev mode | ✅ Complete |
-| 🗄️ **Database** | SQL Server integration | ✅ Complete |
+| 🗄️ **Database** | PostgreSQL integration | ✅ Complete |
 | 🛡️ **Security** | HTTPS enforcement | ✅ Complete |
 | 🛡️ **Security** | Authentication middleware | ✅ Complete |
 | 🛡️ **Security** | Authorization middleware | ✅ Complete |
@@ -531,10 +531,10 @@ public interface IUnitOfWork : IDisposable
 ## 🗺️ Roadmap
 
 ### Phase 1: Core Social Features (Q2-Q3 2026)
-- [ ] User profiles (view, edit, avatar/cover upload)
-- [ ] Social connections (friend requests, follow/unfollow)
-- [ ] Content creation (posts with rich media)
-- [ ] Social interactions (like, comment, share, mentions)
+- [x] User profiles (view, edit, avatar/cover upload)
+- [x] Social connections (friend requests, follow/unfollow)
+- [x] Content creation (posts with rich media)
+- [x] Social interactions (like, comment, share, mentions)
 
 ### Phase 2: Advanced Engagement (Q4 2026)
 - [ ] Real-time messaging (SignalR one-on-one & group chat)
@@ -706,7 +706,7 @@ This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) 
 | **Next Milestone** | User Profiles & Content Creation |
 | **Target Release** | Q2 2026 (Phase 1) |
 | **Contributors** | Open for contributions |
-| **Test Coverage** | To be implemented |
+| **Test Coverage** | In progress (AuthService + PostService unit tests added) |
 | **Last Updated** | March 2026 |
 
 ---

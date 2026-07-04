@@ -12,6 +12,7 @@ using SocialPluse.Shared.Validators;
 using SocialPluse.Web.Extensions;
 using SocialPluse.Web.Hubs;
 using SocialPluse.Web.Middleware;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 
 namespace SocialPluse
 {
@@ -43,6 +44,9 @@ namespace SocialPluse
 
 				// Updated to pass builder.Environment so tests can intercept Redis/Hangfire!
 				builder.Services.AddPersistence(builder.Configuration); 
+				builder.Services.AddHealthChecks()
+					.AddNpgSql(sp => sp.GetRequiredService<IConfiguration>().GetConnectionString("Postgres")!)
+					.AddRedis(sp => sp.GetRequiredService<IConfiguration>().GetConnectionString("Redis")!);
 				builder.Services.AddServices();
 
 				
@@ -98,6 +102,26 @@ namespace SocialPluse
 
 				if (!app.Environment.IsDevelopment())
 					app.UseHttpsRedirection();
+
+				// Health checks — before auth so load balancers can ping without credentials
+				app.MapHealthChecks("/health", new HealthCheckOptions
+				{
+					ResponseWriter = async (context, report) =>
+					{
+						context.Response.ContentType = "application/json";
+						var json = System.Text.Json.JsonSerializer.Serialize(new
+						{
+							status = report.Status.ToString(),
+							checks = report.Entries.Select(e => new
+							{
+								name = e.Key,
+								status = e.Value.Status.ToString(),
+								duration = e.Value.Duration.TotalMilliseconds
+							})
+						});
+						await context.Response.WriteAsync(json);
+					}
+				});
 
 				// Identity must come before Authorization
 				app.UseAuthentication();
