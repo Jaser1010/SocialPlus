@@ -1,0 +1,90 @@
+# Production-style stack: API + PostgreSQL + Redis (+ optional Seq for log search).
+#
+# Usage:
+#   cp .env.example .env      # then fill in the values
+#   docker compose -f docker-compose.prod.yml up -d --build
+#   curl http://localhost:8080/health
+#   open http://localhost:8080/scalar
+#
+# Enable Seq logging as well:
+#   docker compose -f docker-compose.prod.yml --profile logging up -d --build
+
+services:
+  api:
+    image: socialplus-api:latest
+    build:
+      context: .
+      dockerfile: SocialPluse.Web/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__Postgres: "Host=postgres;Port=5432;Database=${POSTGRES_DB:-socialplus};Username=${POSTGRES_USER:-socialplus};Password=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}"
+      ConnectionStrings__Redis: "redis:6379"
+      Jwt__Issuer: "${JWT_ISSUER:-SocialPlus}"
+      Jwt__Audience: "${JWT_AUDIENCE:-SocialPlus}"
+      Jwt__Key: "${JWT_KEY:?JWT_KEY is required}"
+      Jwt__ExpiryMinutes: "${JWT_EXPIRY_MINUTES:-60}"
+      Cors__AllowedOrigins: "${CORS_ALLOWED_ORIGINS:-}"
+      ApiDocs__Enabled: "true"
+      Database__ApplyMigrationsOnStartup: "true"
+      Hangfire__DashboardEnabled: "false"
+      Seq__ServerUrl: "${SEQ_SERVER_URL:-}"
+    ports:
+      - "8080:8080"
+    volumes:
+      # LocalMediaService writes uploaded avatars/media here. Back this with object storage for scale.
+      - socialplus_uploads:/app/uploads
+
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-socialplus}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: ${POSTGRES_DB:-socialplus}
+    volumes:
+      - socialplus_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-socialplus} -d ${POSTGRES_DB:-socialplus}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    # Not published to the host by default. Uncomment to inspect the database locally.
+    # ports:
+    #   - "5432:5432"
+
+  redis:
+    image: redis:7
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - socialplus_redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  seq:
+    image: datalust/seq:latest
+    profiles: ["logging"]
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      SEQ_FIRSTRUN_ADMINPASSWORD: ${SEQ_ADMIN_PASSWORD:-ChangeThisSeqPassword123!}
+    ports:
+      - "5341:80"
+    volumes:
+      - socialplus_seq:/data
+
+volumes:
+  socialplus_pg:
+  socialplus_redis:
+  socialplus_uploads:
+  socialplus_seq:

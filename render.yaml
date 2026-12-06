@@ -1,0 +1,54 @@
+# Render Blueprint — https://render.com/docs/blueprint-spec
+# Push this repo to GitHub, then in Render: New > Blueprint > select the repo.
+# Adjust `plan`/`region` to your account. Free Postgres expires after 30 days.
+#
+# The API accepts Render's postgres:// and redis:// connection strings directly.
+services:
+  - type: web
+    name: socialplus-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./SocialPluse.Web/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: Jwt__Issuer
+        value: SocialPlus
+      - key: Jwt__Audience
+        value: SocialPlus
+      - key: Jwt__Key
+        generateValue: true
+      - key: ApiDocs__Enabled
+        value: "true"
+      - key: Database__ApplyMigrationsOnStartup
+        value: "true"
+      - key: Hangfire__DashboardEnabled
+        value: "false"
+      # Fill with your deployed frontend origin(s), comma-separated.
+      - key: Cors__AllowedOrigins
+        value: ""
+      - key: ConnectionStrings__Postgres
+        fromDatabase:
+          name: socialplus-db
+          property: connectionString
+      - key: ConnectionStrings__Redis
+        fromService:
+          type: redis
+          name: socialplus-redis
+          property: connectionString
+
+  - type: redis
+    name: socialplus-redis
+    plan: free
+    region: frankfurt
+    ipAllowList: []
+
+databases:
+  - name: socialplus-db
+    plan: free
+    region: frankfurt
+    databaseName: socialplus
+    user: socialplus

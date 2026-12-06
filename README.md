@@ -351,6 +351,27 @@ When running in **Development** environment, you get:
 
 ---
 
+## 🚀 Deployment
+
+A production-ready container setup is included:
+
+- **`deploy/README.md`** — step-by-step guides for Docker Compose, Railway (recommended), Render, and Fly.io, plus the full environment-variable reference and smoke tests.
+- **`docker-compose.prod.yml`** — API + PostgreSQL + Redis (+ optional Seq) with health checks.
+- **`SocialPluse.Web/Dockerfile`** — multi-stage, non-root runtime image.
+- **`fly.toml`** / **`render.yaml`** — platform configuration for Fly.io and Render.
+
+Quick production-style run on any Docker host:
+
+```bash
+cp .env.example .env   # set JWT_KEY and POSTGRES_PASSWORD
+docker compose -f docker-compose.prod.yml up -d --build
+curl http://localhost:8080/health
+```
+
+Once deployed, the API reference is served at `/scalar` and the OpenAPI document at `/openapi/v1.json`.
+
+---
+
 ## ⚙️ Configuration
 
 ### Application Settings
@@ -358,10 +379,16 @@ When running in **Development** environment, you get:
 | Key | Description | Example |
 |---|---|---|
 | `ConnectionStrings:Postgres` | PostgreSQL connection string | `Server=localhost;Port=5432;Database=SocialPulseDb;User Id=postgres;Password=postgres;` |
-| `Jwt:Key` | JWT signing key (32+ chars) | `your-super-secret-key-here` |
+| `ConnectionStrings:Redis` | Redis connection string | `localhost:6379` |
+| `Jwt:Key` | JWT signing key (32+ chars; placeholder rejected in production) | `your-super-secret-key-here` |
 | `Jwt:Issuer` | Token issuer | `SocialPlus` |
 | `Jwt:Audience` | Token audience | `SocialPlusUsers` |
 | `Jwt:ExpiryMinutes` | Token expiration time | `60` |
+| `Cors:AllowedOrigins` | Comma-separated allowed browser origins | `https://app.example.com` |
+| `ApiDocs:Enabled` | Serve Scalar/OpenAPI in every environment | `true` |
+| `Database:ApplyMigrationsOnStartup` | Apply pending EF Core migrations at boot | `true` |
+| `Hangfire:DashboardEnabled` | Map `/hangfire` (Admin role required outside Development) | `false` |
+| `Seq:ServerUrl` | Seq ingestion URL; empty disables Seq | `http://seq:80` |
 
 ### Future Configuration Keys *(upcoming phases)*
 

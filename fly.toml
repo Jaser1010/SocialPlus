@@ -1,0 +1,38 @@
+# Fly.io configuration for the SocialPlus API.
+#   1. fly launch --no-deploy --copy-config   (or edit `app` below to a unique name)
+#   2. fly postgres create / fly postgres attach --app <app> <pg-app>
+#   3. fly secrets set Jwt__Key="$(openssl rand -base64 48)"
+#   4. fly deploy
+# DATABASE_URL is injected by `fly postgres attach`; the API reads it automatically.
+# Redis is not provided by Fly by default: use Upstash and set a secret:
+#   fly secrets set REDIS_URL="rediss://default:<password>@<host>:<port>"
+
+app = "socialplus-api"
+primary_region = "fra"
+
+[build]
+  dockerfile = "SocialPluse.Web/Dockerfile"
+
+[env]
+  ASPNETCORE_ENVIRONMENT = "Production"
+  ASPNETCORE_HTTP_PORTS = "8080"
+  Jwt__Issuer = "SocialPlus"
+  Jwt__Audience = "SocialPlus"
+  ApiDocs__Enabled = "true"
+  Database__ApplyMigrationsOnStartup = "true"
+  Hangfire__DashboardEnabled = "false"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ["app"]
+
+  [[http_service.checks]]
+    grace_period = "20s"
+    interval = "30s"
+    method = "GET"
+    timeout = "5s"
+    path = "/health"

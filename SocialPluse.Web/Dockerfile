@@ -1,14 +1,15 @@
-# See https://aka.ms/customizecontainer to learn how to customize your debug container and how Visual Studio uses this Dockerfile to build your images for faster debugging.
+# Multi-stage build for the SocialPlus Web API.
+# Build from the repository root:
+#   docker build -f SocialPluse.Web/Dockerfile -t socialplus-api .
 
-# This stage is used when running from VS in fast mode (Default for Debug configuration)
+# Runtime image
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
 USER $APP_UID
 WORKDIR /app
 EXPOSE 8080
-EXPOSE 8081
 
 
-# This stage is used to build the service project
+# Build image
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
@@ -17,20 +18,24 @@ COPY ["SocialPluse.Persistence/SocialPluse.Persistence.csproj", "SocialPluse.Per
 COPY ["SocialPluse.Domain/SocialPluse.Domain.csproj", "SocialPluse.Domain/"]
 COPY ["SocialPluse.Services.Abstraction/SocialPluse.Services.Abstraction.csproj", "SocialPluse.Services.Abstraction/"]
 COPY ["SocialPluse.Shared/SocialPluse.Shared.csproj", "SocialPluse.Shared/"]
-COPY ["SocialPluse.Presentation/SocialPluse.Presentation.csproj", "SocialPluse.Presentation/"]
 COPY ["SocialPluse.Services/SocialPluse.Services.csproj", "SocialPluse.Services/"]
 RUN dotnet restore "./SocialPluse.Web/SocialPluse.Web.csproj"
 COPY . .
 WORKDIR "/src/SocialPluse.Web"
 RUN dotnet build "./SocialPluse.Web.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
-# This stage is used to publish the service project to be copied to the final stage
+# Publish stage
 FROM build AS publish
 ARG BUILD_CONFIGURATION=Release
 RUN dotnet publish "./SocialPluse.Web.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
 
-# This stage is used in production or when running from VS in regular mode (Default when not using the Debug configuration)
+
+# Final image
 FROM base AS final
+# Create a writable uploads directory for LocalMediaService, then drop back to the non-root user.
+USER root
 WORKDIR /app
 COPY --from=publish /app/publish .
+RUN mkdir -p /app/uploads && chown -R $APP_UID /app/uploads
+USER $APP_UID
 ENTRYPOINT ["dotnet", "SocialPluse.Web.dll"]
