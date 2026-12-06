@@ -36,14 +36,15 @@ services:
           property: connectionString
       - key: ConnectionStrings__Redis
         fromService:
-          type: redis
+          type: keyvalue
           name: socialplus-redis
           property: connectionString
 
-  - type: redis
+  - type: keyvalue
     name: socialplus-redis
     plan: free
     region: frankfurt
+    # Empty list = no public IPs; only services in this Render account can reach it.
     ipAllowList: []
 
 databases:
