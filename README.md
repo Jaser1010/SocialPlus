@@ -4,12 +4,12 @@
 
 A production-ready, modular social networking API featuring JWT-based authentication, real-time capabilities, Redis-powered caching, comprehensive content management, advanced social interactions, and strict clean architecture that isolates business logic from infrastructure concerns. Recently enhanced with culture-sensitive parsing fixes and infinite scroll reliability improvements.
 
-[📖 Docs](#-api-reference) · [🚀 Quick Start](#-quick-start) · [🐛 Report Bug](https://github.com/Jaser1010/SocialPluse/issues) · [💡 Request Feature](https://github.com/Jaser1010/SocialPluse/issues)
+[📖 Docs](#-api-reference) · [🚀 Quick Start](#-quick-start) · [🐛 Report Bug](https://github.com/Jaser1010/SocialPlus/issues) · [💡 Request Feature](https://github.com/Jaser1010/SocialPlus/issues)
 
 [![.NET](https://img.shields.io/badge/.NET-10-512BD4?style=for-the-badge&logo=dotnet)](https://dotnet.microsoft.com/)
 [![C#](https://img.shields.io/badge/C%23-14.0-239120?style=for-the-badge&logo=csharp)](https://docs.microsoft.com/en-us/dotnet/csharp/)
 [![License](https://img.shields.io/badge/license-MIT-blue?style=for-the-badge)](LICENSE)
-[![Status](https://img.shields.io/badge/status-active%20development-success?style=for-the-badge)](https://github.com/Jaser1010/SocialPluse)
+[![Status](https://img.shields.io/badge/status-active%20development-success?style=for-the-badge)](https://github.com/Jaser1010/SocialPlus)
 
 ---
 
@@ -285,7 +285,7 @@ SocialPlus.sln
 **1. Clone the repository**
 
 ```
-git clone https://github.com/Jaser1010/SocialPluse.git
+git clone https://github.com/Jaser1010/SocialPlus.git
 cd SocialPlus
 ```
 
@@ -715,7 +715,7 @@ This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) 
 
 Support the project by giving it a ⭐ on GitHub!
 
-[![Star History Chart](https://api.star-history.com/svg?repos=Jaser1010/SocialPluse&type=Date)](https://star-history.com/#Jaser1010/SocialPluse&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=Jaser1010/SocialPlus&type=Date)](https://star-history.com/#Jaser1010/SocialPlus&Date)
 
 ---
 
